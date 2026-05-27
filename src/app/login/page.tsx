@@ -102,7 +102,7 @@ export default function LoginPage() {
 
         <div className="w-full max-w-sm">
           <div className="mb-8">
-            <h2 className="font-serif text-navy text-3xl font-bold mb-2">Bem-vinda</h2>
+            <h2 className="font-serif text-navy text-3xl font-bold mb-2">Bem-vindo(a)</h2>
             <p className="text-nude text-sm">Acesse seu painel de aprovações</p>
           </div>
 

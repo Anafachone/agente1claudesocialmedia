@@ -55,7 +55,7 @@ export default async function ClientDashboard({ params }: { params: Promise<{ cl
         <div className="card-navy mb-8 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-48 h-48 rounded-full border border-white/5 translate-x-16 -translate-y-16" />
           <div className="relative z-10">
-            <p className="text-nude text-sm mb-1">Olá,</p>
+            <p className="text-nude text-sm mb-1">Olá! 👋</p>
             <h1 className="font-serif text-cream text-3xl font-bold mb-3">
               {client.name}
             </h1>
