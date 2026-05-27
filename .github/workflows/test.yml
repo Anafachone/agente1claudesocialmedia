@@ -1,0 +1,69 @@
+name: Tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # -------------------------------------------------------------------------
+  # Unit tests — fast, offline, no API key required
+  # Runs on every push and every PR
+  # -------------------------------------------------------------------------
+  unit-tests:
+    name: Unit Tests (offline)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests with coverage
+        run: pytest -m unit -v --cov=tests --cov-report=term-missing --cov-report=xml
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: coverage.xml
+
+  # -------------------------------------------------------------------------
+  # Integration tests — call the Claude API; only run when secret is available
+  # Runs on PRs that touch the agent prompt files
+  # -------------------------------------------------------------------------
+  integration-tests:
+    name: Integration Tests (Claude API)
+    runs-on: ubuntu-latest
+    # Only run when the secret is configured AND a prompt file changed
+    if: >
+      github.event_name == 'pull_request' &&
+      secrets.ANTHROPIC_API_KEY != ''
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run integration tests
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: pytest -m integration -v --timeout=120
