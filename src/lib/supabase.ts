@@ -1,50 +1,46 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-function getSupabaseUrl() {
-  return process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
+function getUrl() {
+  return process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 }
 
-function getSupabaseAnonKey() {
-  return process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-anon-key';
+function getAnonKey() {
+  return process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 }
 
-export const supabase = createClient(getSupabaseUrl(), getSupabaseAnonKey());
+function getServiceKey() {
+  return process.env.SUPABASE_SERVICE_ROLE_KEY || getAnonKey() || '';
+}
 
-// Server-side client with service role (for admin operations)
-export const supabaseAdmin = () => {
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-service-key';
-  return createClient(getSupabaseUrl(), serviceKey, {
-    auth: { persistSession: false },
-  });
-};
+// Lazy singleton
+let _adminClient: SupabaseClient | null = null;
 
-// ---- Database helpers ----
+export function supabaseAdmin(): SupabaseClient {
+  if (!_adminClient) {
+    const url = getUrl();
+    const key = getServiceKey();
+    if (!url || !key) {
+      throw new Error('Supabase env vars not set. Check NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Vercel.');
+    }
+    _adminClient = createClient(url, key, { auth: { persistSession: false } });
+  }
+  return _adminClient;
+}
 
 export async function getClients() {
-  const { data, error } = await supabaseAdmin()
-    .from('clients')
-    .select('*')
-    .order('name');
+  const { data, error } = await supabaseAdmin().from('clients').select('*').order('name');
   if (error) throw error;
-  return data;
+  return data ?? [];
 }
 
 export async function getClientBySlug(slug: string) {
-  const { data, error } = await supabaseAdmin()
-    .from('clients')
-    .select('*')
-    .eq('slug', slug)
-    .single();
+  const { data, error } = await supabaseAdmin().from('clients').select('*').eq('slug', slug).single();
   if (error) throw error;
   return data;
 }
 
 export async function getClientById(id: string) {
-  const { data, error } = await supabaseAdmin()
-    .from('clients')
-    .select('*')
-    .eq('id', id)
-    .single();
+  const { data, error } = await supabaseAdmin().from('clients').select('*').eq('id', id).single();
   if (error) throw error;
   return data;
 }
@@ -56,7 +52,7 @@ export async function getPostsByClient(clientId: string) {
     .eq('client_id', clientId)
     .order('publish_date');
   if (error) throw error;
-  return data;
+  return data ?? [];
 }
 
 export async function getPostById(id: string) {
@@ -76,7 +72,7 @@ export async function getApprovalsByPost(postId: string) {
     .eq('post_id', postId)
     .order('created_at', { ascending: false });
   if (error) throw error;
-  return data;
+  return data ?? [];
 }
 
 export async function getApprovalsByClient(clientId: string, month?: string) {
@@ -87,14 +83,12 @@ export async function getApprovalsByClient(clientId: string, month?: string) {
     .order('created_at', { ascending: false });
 
   if (month) {
-    const start = `${month}-01`;
-    const end = `${month}-31`;
-    query = query.gte('created_at', start).lte('created_at', end);
+    query = query.gte('created_at', `${month}-01`).lte('created_at', `${month}-31`);
   }
 
   const { data, error } = await query;
   if (error) throw error;
-  return data;
+  return data ?? [];
 }
 
 export async function getAllPosts() {
@@ -103,5 +97,5 @@ export async function getAllPosts() {
     .select('*, client:clients(*)')
     .order('publish_date');
   if (error) throw error;
-  return data;
+  return data ?? [];
 }

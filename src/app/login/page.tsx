@@ -2,10 +2,8 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
-  const router = useRouter();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -20,24 +18,36 @@ export default function LoginPage() {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username: username.trim(), password }),
       });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.error || 'Usuário ou senha incorretos.');
+      let data: { role?: string; slug?: string; error?: string } = {};
+      try {
+        data = await res.json();
+      } catch {
+        setError('Erro ao processar resposta do servidor.');
+        setLoading(false);
         return;
       }
 
-      if (data.role === 'admin') {
-        router.push('/admin');
-      } else {
-        router.push(`/dashboard/${data.slug}`);
+      if (!res.ok) {
+        setError(data.error || 'Usuário ou senha incorretos.');
+        setLoading(false);
+        return;
       }
-    } catch {
-      setError('Erro ao conectar. Tente novamente.');
-    } finally {
+
+      // Use window.location for reliable redirect (avoids proxy/router issues)
+      if (data.role === 'admin') {
+        window.location.href = '/admin';
+      } else if (data.slug) {
+        window.location.href = `/dashboard/${data.slug}`;
+      } else {
+        setError('Erro ao redirecionar. Tente novamente.');
+        setLoading(false);
+      }
+    } catch (err) {
+      console.error('Login error:', err);
+      setError('Erro ao conectar. Verifique sua conexão e tente novamente.');
       setLoading(false);
     }
   }
@@ -46,12 +56,10 @@ export default function LoginPage() {
     <div className="min-h-screen flex flex-col md:flex-row">
       {/* Left side — brand panel */}
       <div className="hidden md:flex md:w-1/2 bg-navy flex-col items-center justify-center p-12 relative overflow-hidden">
-        {/* Decorative circles */}
         <div className="absolute top-[-80px] right-[-80px] w-[320px] h-[320px] rounded-full border border-gold/10" />
         <div className="absolute bottom-[-60px] left-[-60px] w-[240px] h-[240px] rounded-full border border-gold/15" />
         <div className="absolute top-[40%] left-[10%] w-[160px] h-[160px] rounded-full bg-gold/5" />
 
-        {/* Logo */}
         <div className="relative z-10 flex flex-col items-center text-center gap-8">
           <Image
             src="/logo-dark.png"
@@ -108,9 +116,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div>
-              <label htmlFor="username" className="label">
-                Usuário
-              </label>
+              <label htmlFor="username" className="label">Usuário</label>
               <input
                 id="username"
                 type="text"
@@ -125,9 +131,7 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label htmlFor="password" className="label">
-                Senha
-              </label>
+              <label htmlFor="password" className="label">Senha</label>
               <input
                 id="password"
                 type="password"

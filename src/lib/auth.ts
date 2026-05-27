@@ -1,12 +1,16 @@
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
-import { SessionUser } from '@/types';
 
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'fallback-secret-change-this-in-production'
-);
+const SECRET_KEY = process.env.JWT_SECRET || 'afm-default-secret-2026-producao';
+const JWT_SECRET = new TextEncoder().encode(SECRET_KEY);
+export const COOKIE_NAME = 'afm-session';
 
-const COOKIE_NAME = 'afm-session';
+export interface SessionUser {
+  id: string;
+  role: 'admin' | 'client';
+  name: string;
+  slug?: string;
+}
 
 export async function signToken(payload: SessionUser): Promise<string> {
   return new SignJWT({ ...payload })
@@ -26,15 +30,12 @@ export async function verifyToken(token: string): Promise<SessionUser | null> {
 }
 
 export async function getSession(): Promise<SessionUser | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(COOKIE_NAME)?.value;
-  if (!token) return null;
-  return verifyToken(token);
+  try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(COOKIE_NAME)?.value;
+    if (!token) return null;
+    return verifyToken(token);
+  } catch {
+    return null;
+  }
 }
-
-export async function setSession(user: SessionUser): Promise<string> {
-  const token = await signToken(user);
-  return token;
-}
-
-export { COOKIE_NAME };
