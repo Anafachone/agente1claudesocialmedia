@@ -3,7 +3,7 @@ import { verifyToken } from '@/lib/auth';
 
 const PUBLIC_PATHS = ['/login', '/api/auth/login', '/_next', '/favicon.ico', '/logo'];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Allow public paths
@@ -11,8 +11,8 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Allow API routes that don't need auth (add as needed)
-  if (pathname.startsWith('/api/') && !pathname.startsWith('/api/auth/logout')) {
+  // Allow API routes (auth handled inside each route)
+  if (pathname.startsWith('/api/')) {
     return NextResponse.next();
   }
 
@@ -32,11 +32,6 @@ export async function middleware(request: NextRequest) {
 
   // Admin-only routes
   if (pathname.startsWith('/admin') && user.role !== 'admin') {
-    return NextResponse.redirect(new URL(`/dashboard/${user.slug}`, request.url));
-  }
-
-  // Client dashboard — redirect to their own slug
-  if (pathname === '/dashboard' && user.role === 'client') {
     return NextResponse.redirect(new URL(`/dashboard/${user.slug}`, request.url));
   }
 
