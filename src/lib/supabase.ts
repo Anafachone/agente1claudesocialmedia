@@ -99,3 +99,13 @@ export async function getAllPosts() {
   if (error) throw error;
   return data ?? [];
 }
+
+export async function getTodayCheckin() {
+  const today = new Date().toISOString().split('T')[0];
+  const { data } = await supabaseAdmin()
+    .from('afm_checkins')
+    .select('*')
+    .eq('checkin_date', today)
+    .maybeSingle();
+  return data ?? null;
+}
