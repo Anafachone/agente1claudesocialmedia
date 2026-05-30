@@ -56,3 +56,19 @@ CREATE INDEX IF NOT EXISTS idx_approvals_client_id ON approvals(client_id);
 ALTER TABLE clients DISABLE ROW LEVEL SECURITY;
 ALTER TABLE posts DISABLE ROW LEVEL SECURITY;
 ALTER TABLE approvals DISABLE ROW LEVEL SECURITY;
+
+-- ============================================================
+-- AFM Foco — Tabela de check-ins diários (TDAH + TB)
+-- Execute separadamente se o banco já existir
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS afm_checkins (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  checkin_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  energy_level INTEGER CHECK (energy_level BETWEEN 1 AND 5),
+  mood_level INTEGER CHECK (mood_level BETWEEN 1 AND 5),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE (checkin_date)
+);
+
+ALTER TABLE afm_checkins DISABLE ROW LEVEL SECURITY;
