@@ -121,6 +121,9 @@ export default async function BriefingLojaDetailPage({
             {!!row.nomeResponsavel && <div style={{ fontSize: 12, color: C.nude }}>{row.nomeResponsavel as string}</div>}
           </div>
           <div style={{ textAlign: "right", flexShrink: 0 }}>
+            <a href={`/api/briefings-loja/pdf?id=${id}`} style={{ display: "inline-block", border: `1px solid ${C.ouro}`, background: C.ouro, color: C.navy, padding: "5px 14px", borderRadius: 6, fontSize: 11, fontWeight: 600, textDecoration: "none", marginBottom: 6 }}>
+              Baixar PDF
+            </a>
             <div style={{ border: `1px solid rgba(184,155,94,0.35)`, color: C.ouro, padding: "4px 12px", borderRadius: 100, fontSize: 11, fontWeight: 600, marginBottom: 3 }}>
               {totalFilled}/{totalAll} campos
             </div>
