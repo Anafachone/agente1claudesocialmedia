@@ -8,7 +8,6 @@ const NAV = [
   { href: '/admin', label: 'Dashboard', icon: '📊', exact: true },
   { href: '/admin/clients', label: 'Clientes', icon: '👥', exact: false },
   { href: '/admin/posts/new', label: 'Novo Post', icon: '✍️', exact: false },
-  { href: '/admin/briefings-loja', label: 'Briefings Loja', icon: '📋', exact: false },
 ];
 
 export default function AdminSidebar() {
