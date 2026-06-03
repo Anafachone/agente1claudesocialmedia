@@ -450,6 +450,24 @@ export default function BriefingLojaPage() {
     }
   };
 
+  const baixarPdf = async () => {
+    const res = await fetch("/api/briefings-loja/pdf", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `briefing-${(data.nomeMarca as string) || "loja"}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
   if (status === "success") {
     return (
       <div style={{ minHeight: "100vh", background: C.navy, display: "flex", alignItems: "center", justifyContent: "center", padding: 32 }}>
@@ -457,6 +475,9 @@ export default function BriefingLojaPage() {
           <div style={{ width: 56, height: 56, border: `2px solid ${C.ouro}`, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, color: C.ouro, margin: "0 auto 24px" }}>✓</div>
           <h2 style={{ fontFamily: "Georgia,serif", fontSize: 32, color: "#f7f8f3", marginBottom: 14 }}>Briefing enviado!</h2>
           <p style={{ fontSize: 14, color: C.nude, lineHeight: 1.8, marginBottom: 20 }}>Recebi todas as suas informações. Em breve entro em contato para darmos início à nossa parceria.</p>
+          <button type="button" onClick={baixarPdf} style={{ padding: "11px 26px", borderRadius: 7, border: `1.5px solid ${C.ouro}`, background: C.ouro, color: C.navy, fontSize: 12, fontWeight: 600, letterSpacing: "0.8px", cursor: "pointer", marginBottom: 20 }}>
+            Baixar PDF do briefing
+          </button>
           <p style={{ fontSize: 13, color: C.ouro, fontStyle: "italic" }}>— Ana Fachone</p>
         </div>
       </div>
@@ -550,10 +571,16 @@ export default function BriefingLojaPage() {
                 Próximo →
               </button>
             ) : (
-              <button type="button" onClick={handleSubmit} disabled={status === "sending"}
-                style={{ padding: "10px 28px", borderRadius: 7, border: `1.5px solid ${C.ouro}`, background: C.ouro, color: C.navy, fontSize: 12, fontWeight: 600, letterSpacing: "0.8px", cursor: "pointer", opacity: status === "sending" ? 0.6 : 1 }}>
-                {status === "sending" ? "Enviando..." : "Enviar briefing"}
-              </button>
+              <div style={{ display: "flex", gap: 10 }}>
+                <button type="button" onClick={baixarPdf}
+                  style={{ padding: "10px 22px", borderRadius: 7, border: `1.5px solid ${C.navy}`, background: "none", color: C.navy, fontSize: 12, fontWeight: 600, letterSpacing: "0.8px", cursor: "pointer" }}>
+                  Baixar PDF
+                </button>
+                <button type="button" onClick={handleSubmit} disabled={status === "sending"}
+                  style={{ padding: "10px 28px", borderRadius: 7, border: `1.5px solid ${C.ouro}`, background: C.ouro, color: C.navy, fontSize: 12, fontWeight: 600, letterSpacing: "0.8px", cursor: "pointer", opacity: status === "sending" ? 0.6 : 1 }}>
+                  {status === "sending" ? "Enviando..." : "Enviar briefing"}
+                </button>
+              </div>
             )}
           </div>
 
